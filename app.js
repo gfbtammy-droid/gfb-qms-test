@@ -506,10 +506,12 @@ async function takeFiles(files) {
 const addDrafts = (l, x) => { l.forEach(d => { if (d.kind === 'rec' && Q.F[d.key].fields.some(f => f.k === 'stage') && !d.data.stage) d.doubt.push('stage'); off.drafts.push({ ...d, ...x, id: ++off.n }); }); off.drafts.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.id - b.id); };
 async function saveReady() {
   if (busy) return; busy = true; let n = 0; off.msgs = [];
-  for (const d of off.drafts.filter(x => drState(x).ready)) {
+  const all = off.drafts.filter(x => drState(x).ready);
+  for (const [i, d] of all.entries()) {
+    off.busy = T('Saving ', 'Menyimpan ') + (i + 1) + ' / ' + all.length + '…'; render();
     try { const l = lateOf(d, { _by: d.by, _date: d.date, _time: d.time }); drDone(d, d.kind === 'rec' ? await S.saveRec(me(), d.key, d.batch, d.data, d.remark, l) : await S.saveReg(me(), d.key, '', d.data, drStat(d.key), l)); n++; } catch (e) { off.msgs.push({ f: drName(d) + ', ' + T('column ', 'lajur ') + d.col, t: { en: e.message, bm: e.bm || e.message }, bad: 1 }); }
   }
-  busy = false; render(); toast(n + T(' records saved', ' rekod disimpan'));
+  busy = false; off.busy = ''; render(); toast(n + T(' records saved', ' rekod disimpan'));
 }
 // Preview only: what a typed file and a photo look like after reading
 async function sampleDrafts() {
@@ -696,7 +698,7 @@ const A = {
   ncrclose: () => { const v = vals(), id = dlg.a.id; run(() => S.closeNcr(me(), id, true, v.note, v.dispo), T('NCR closed', 'NCR ditutup')); }, ncrback: () => { const v = vals(), id = dlg.a.id; run(() => S.closeNcr(me(), id, false, v.note), T('Returned', 'Dikembalikan')); },
   dcnyes: d => run(() => S.stepDcn(me(), d.id, true)), dcnno: d => run(() => S.stepDcn(me(), d.id, false)),
   switch: () => openDlg('switch'), out: () => S.signOut(),
-  testjob: () => run(() => S.testJob(), r => toast(T('Sample job added: ', 'Job contoh ditambah: ') + r)),
+  testjob: () => run(() => S.testJob(), r => T('Sample job added: ', 'Job contoh ditambah: ') + r),
   pack: d => getPack(d.key), tpl: d => openDlg('tpl', { key: d.key }), draft: d => { const x = drOf(d.id); if (x.saved) return; openDlg(x.kind === 'rec' ? 'form' : 'reg', x.kind === 'rec' ? { form: x.key, dr: x.id } : { k: x.key, dr: x.id }, { ...x.data, batch: x.batch, remark: x.kind === 'rec' ? x.remark : x.data.remark || '', _date: x.date, _time: x.time, _by: x.by }); },
   drop: d => { off.drafts = off.drafts.filter(x => x.id !== +d.id); render(); }, saveall: () => saveReady(), sample: () => sampleDrafts(),
   sheetopen: async d => { if (!LIVE) return toast(T('The preview keeps only the file name. The file opens in the live version.', 'Pratonton hanya menyimpan nama fail. Fail dibuka dalam versi sebenar.')); const w = window.open('', '_blank'); try { const u = await S.sheetUrl(+d.id); if (w) w.location = u; else location.href = u; } catch (e) { w?.close(); fail(e); } },
