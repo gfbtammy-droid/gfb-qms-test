@@ -14,12 +14,12 @@
   function login(msg = '') {
     $('#shell').hidden = true; $('#shell').style.display = 'none';
     let el = $('#login'); if (!el) { el = document.createElement('main'); el.id = 'login'; document.body.prepend(el); }
-    el.innerHTML = '<div class="card"><h1 style="margin-bottom:6px">GFB Food QMS</h1><p class="mute" style="margin-bottom:16px">Use your Production Management username / Guna nama pengguna Production Management</p><form><div class="f"><label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" required></div><div class="f"><label for="lp">Password / Kata laluan</label><input id="lp" type="password" autocomplete="current-password" required></div><div id="le"></div><button class="btn p">Sign in / Log masuk</button></form></div>';
+    el.innerHTML = '<div class="card"><h1 style="margin-bottom:6px">GFB Food QMS</h1><p class="mute" style="margin-bottom:16px">' + (C.test ? 'Test version. Use your test login, for example qc1 / Versi ujian. Guna log masuk ujian anda, contohnya qc1' : 'Use your Production Management username / Guna nama pengguna Production Management') + '</p><form><div class="f"><label for="lu">Username</label><input id="lu" autocomplete="username" autocapitalize="none" required></div><div class="f"><label for="lp">Password / Kata laluan</label><input id="lp" type="password" autocomplete="current-password" required></div><div id="le"></div><button class="btn p">Sign in / Log masuk</button></form></div>';
     const err = m => { $('#le').innerHTML = '<div class="err" role="alert"></div>'; $('#le .err').textContent = m; };
     if (msg) err(msg);
     $('#login form').onsubmit = async e => {
       e.preventDefault(); const b = $('#login button'); b.disabled = true;
-      const { error } = await sb.auth.signInWithPassword({ email: $('#lu').value.trim().toLowerCase().replace(/\s+/g, '') + DOMAIN, password: $('#lp').value.trim() });
+      const { error } = await sb.auth.signInWithPassword({ email: $('#lu').value.trim().toLowerCase().replace(/\s+/g, '').replace(DOMAIN, '') + DOMAIN, password: $('#lp').value.trim() });
       if (error) { b.disabled = false; return err(/invalid/i.test(error.message) ? 'Wrong username or password / Nama pengguna atau kata laluan salah' : error.message); }
       start();
     };
