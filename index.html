@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GFB Food QMS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell" style="display:none">
+<aside id="side"><strong>GFB Food QMS<span>Food safety and quality</span></strong><button type="button" id="menu" data-a="menu" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main"></nav></aside>
+<div id="page">
+<div id="top"><form id="find" role="search"><input id="findq" type="search" autocomplete="off"></form><div id="who"></div></div>
+<main id="main"></main>
+</div>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="hidden" role="status"></div>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
